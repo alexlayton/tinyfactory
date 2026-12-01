@@ -1,0 +1,46 @@
+# Lives in the workspace. Paths are relative to this file.
+[jira]
+url = "https://yourco.atlassian.net"
+email = "you@yourco.com"        # required for Jira Cloud (email + API token); omit only for Server/DC
+token_env = "JIRA_API_TOKEN"    # env var holding the token
+project = "DIA"                 # Jira project key (tickets are DIA-123). Or: projects = ["DIA", "OPS"]
+# board_id = 12                 # optional numeric Jira Software board id; only tickets on that board are polled
+# jql_extra = 'component = "Web"'  # optional extra JQL ANDed onto the poll query
+
+[factory]
+poll_interval = 60
+max_per_poll = 3
+confidence_threshold = 0.8      # LLM routing must be at least this sure
+inherit_workspace_context = true # give worktree agents the workspace AGENTS.md + skills
+push = false                    # push factory/<KEY> branches to origin
+# done_transition = "In Review"
+# db_path = ".tinyfactory/factory.db"
+
+[dashboard]
+host = "127.0.0.1"
+port = 8765
+
+[labels]
+trigger = "ai-implement"        # REQUIRED, no default: the label that makes the factory pick a ticket up
+# in_progress = "ai-in-progress"
+# done = "ai-done"
+# failed = "ai-failed"
+# triage = "ai-needs-triage"
+# project_prefix = "project:"   # `project:calc` label forces routing to the workspace project "calc"
+
+# Harness call options (provider, model, reasoning_effort, ...). [harness] is the base;
+# [models.route] / [models.implement] override it per stage.
+[harness]
+provider = "anthropic-claude"
+model = "claude-haiku-5-5"
+# [models.route]
+# reasoning_effort = "low"
+# [models.implement]
+# model = "claude-sonnet-5-5"
+
+# Optional; if omitted, git repos directly under the workspace are discovered.
+# [[projects]]
+# name = "api"
+# description = "Python REST backend"
+# components = ["Backend"]      # Jira components that map unambiguously here
+# jira_projects = ["DIA"]       # Jira project keys that map unambiguously here (only if ONE workspace project owns the whole Jira project)

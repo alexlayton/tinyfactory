@@ -1,0 +1,46 @@
+<!doctype html><meta charset=utf-8><title>tinyfactory</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--line:#262b36;--fg:#e6e8ee;--mut:#8b93a5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 ui-sans-serif,system-ui}
+header{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:baseline}
+h1{font-size:16px;margin:0}.mut{color:var(--mut)}main{display:grid;grid-template-columns:minmax(420px,1fr) 1.3fr;gap:16px;padding:16px 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:500}tr.row{cursor:pointer}tr.row:hover,tr.sel{background:#1e2330}
+.b{padding:1px 8px;border-radius:10px;font-size:12px}
+.pending{background:#2b2f3a}.routing,.running{background:#1f3a5f;animation:p 1.2s infinite}.done{background:#1d4a2f}
+.failed{background:#5a2323}.triage{background:#5a4a1d}@keyframes p{50%{opacity:.55}}
+pre{background:#0b0d11;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;max-height:340px;white-space:pre-wrap}
+.ev{display:grid;grid-template-columns:70px 90px 1fr;gap:8px;padding:3px 0;border-bottom:1px solid var(--line)}
+input,textarea{width:100%;background:#0b0d11;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px;margin:3px 0}
+button{background:#2f5fd0;color:#fff;border:0;border-radius:6px;padding:7px 14px;cursor:pointer}
+h3{margin:14px 0 6px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+
+</style>
+<header><h1>tinyfactory</h1><span class=mut id=meta></span></header>
+<main><div><div class=card><table><thead><tr><th>Ticket<th>Title<th>Project<th>Status<th>Updated</thead><tbody id=rows></tbody></table></div>
+</div>
+<div class=card id=detail><span class=mut>Select a ticket.</span></div></main>
+<script>
+let sel=null;const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const t=s=>s?s.slice(11,19):'';
+async function load(){
+ const d=await (await fetch('/api/tasks')).json();
+ $('meta').textContent=`${d.workspace} · model ${d.model||'default'} · ${d.tasks.length} tickets`;
+ $('rows').innerHTML=d.tasks.map(x=>`<tr class="row ${x.key===sel?'sel':''}" onclick="pick('${x.key}')"><td>${esc(x.key)}<td>${esc(x.title)}<td>${esc(x.project||'—')}<td><span class="b ${x.status}">${x.status}</span><td class=mut>${t(x.updated)}`).join('');
+ if(sel)detail();
+}
+function pick(k){sel=k;load()}
+async function detail(){
+ const r=await fetch('/api/tasks/'+sel);if(!r.ok)return;const d=await r.json(),x=d.task;
+ let h=`<b>${esc(x.key)}</b> ${esc(x.title)} <span class="b ${x.status}">${x.status}</span>`;
+ if(x.reasoning)h+=`<p>Routing: <b>${esc(x.project||'none')}</b> via ${esc(x.route_method)} (${(x.confidence??0).toFixed(2)}) — ${esc(x.reasoning)}</p>`;
+ if(x.branch)h+=`<p>Branch: <code>${esc(x.branch)}</code></p>`;
+ if(x.error)h+=`<p style=color:#f08a8a>Error: ${esc(x.error)}</p>`;
+ h+='<h3>Timeline</h3>'+d.events.map(e=>`<div class=ev><span class=mut>${t(e.ts)}</span><b>${esc(e.kind)}</b><span>${esc(e.message)}</span></div>`).join('');
+ if(x.diff)h+='<h3>Diff</h3><pre>'+x.diff.split('\n').map(l=>l[0]=='+'?`<span style=color:#6fd48a>${esc(l)}</span>`:l[0]=='-'?`<span class=del>${esc(l)}</span>`:esc(l)).join('\n')+'</pre>';
+ $('detail').innerHTML=h;
+}
+load();setInterval(load,2000);
+</script>
