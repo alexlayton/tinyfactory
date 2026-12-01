@@ -6,13 +6,13 @@
 
 
 Poll Jira for tickets carrying a configurable trigger label (`[labels] trigger`, required), decide which project in a
-multi-repo workspace each one targets, implement it with [Harness](../harness), and report back on the ticket.
+multi-repo workspace each one targets, implement it with [Harness](https://github.com/alexlayton/harness), and report back on the ticket.
 Progress is stored in SQLite, so a restart resumes interrupted work, and a web dashboard shows what's happening.
 
 ## Setup
-Requires [uv](https://docs.astral.sh/uv/) and a sibling checkout of [harness](https://github.com/alexlayton/harness)
-at `../harness` (it's installed as an editable path dependency; building it needs Rust). Sign in first with
-`harness login anthropic-claude`.
+Requires [uv](https://docs.astral.sh/uv/) and a Rust toolchain: [harness](https://github.com/alexlayton/harness) is
+installed from GitHub (pinned to a commit in `pyproject.toml`) and compiled on first `uv sync`, which can take a few
+minutes (`CARGO_BUILD_JOBS=1 uv sync` if memory is tight). Sign in first with `harness login anthropic-claude`.
 
 Copy `factory.example.toml` to `<workspace>/factory.toml` and edit `[jira]` (url, email, `project = "DIA"`, optionally
 `board_id`) and `[labels] trigger`. Then:

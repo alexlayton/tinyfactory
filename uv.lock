@@ -53,7 +53,8 @@ wheels = [
 
 [[package]]
 name = "harness-agent"
-source = { editable = "../harness" }
+version = "0.13.0"
+source = { git = "https://github.com/alexlayton/harness.git?rev=5e39d0596726adf586769889a8846a4344955784#5e39d0596726adf586769889a8846a4344955784" }
 
 [[package]]
 name = "httpcore"
@@ -175,7 +176,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "harness-agent", editable = "../harness" },
+    { name = "harness-agent", git = "https://github.com/alexlayton/harness.git?rev=5e39d0596726adf586769889a8846a4344955784" },
     { name = "httpx", specifier = ">=0.27" },
     { name = "starlette", specifier = ">=1.10.0" },
     { name = "uvicorn", specifier = ">=0.55.0" },

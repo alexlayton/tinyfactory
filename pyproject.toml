@@ -15,7 +15,7 @@ dependencies = [
 tinyfactory = "tinyfactory.cli:main"
 
 [tool.uv.sources]
-harness-agent = { path = "../harness", editable = true }
+harness-agent = { git = "https://github.com/alexlayton/harness.git", rev = "5e39d0596726adf586769889a8846a4344955784" }
 
 [dependency-groups]
 dev = ["pytest>=8"]
